@@ -44,7 +44,7 @@ Python 3.11 and [uv](https://docs.astral.sh/uv/), with pretrained open-source mo
 - [beat_this](https://github.com/CPJKU/beat_this) finds the beats, bars, and tempo.
 - [mir_eval](https://github.com/craffel/mir_eval) scores results; the window is a web page in a native window ([pywebview](https://pywebview.flowrl.com)).
 
-I built Liszten by directing [Claude Code](https://claude.com/claude-code): I chose what to build, set what done meant for each feature, and checked each result by listening in FL Studio, and Claude Code wrote the code. [PLAN.md](PLAN.md) records each feature, decision, and dead end along the way.
+I built Liszten as my CS 124 MP, which involved directing [Claude Code](https://claude.com/claude-code): I chose what to build, set what done meant for each feature, and checked each result by listening in FL Studio, and Claude Code wrote the code. [PLAN.md](PLAN.md) records each feature, decision, and dead end along the way.
 
 ## License
 
