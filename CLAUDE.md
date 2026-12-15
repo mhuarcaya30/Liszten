@@ -20,7 +20,7 @@ uv run liszten-bench --only-original  # the 10-song test bench, about 6 minutes
 uv run ruff format && uv run ruff check
 ```
 
-ffmpeg is needed for MP4 input and FluidSynth for the bench (`brew install ffmpeg fluid-synth`). Song audio in `test-tracks/` stays out of git; the MIDI answer keys are committed. Demucs on the Mac's GPU varies by about half a point between runs, so compare code changes on the same saved stems.
+ffmpeg is needed for MP4 input and FluidSynth for the bench (`brew install ffmpeg fluid-synth`). Song audio in `test-tracks/` stays out of git, and so do the two fan-made answer keys (`Sneaky Snitch.mid`, `Local Forecast - Elevator.mid`), which have no license; only `challenge.mid` is committed. Demucs on the Mac's GPU varies by about half a point between runs, so compare code changes on the same saved stems.
 
 ## Keeping PLAN.md
 

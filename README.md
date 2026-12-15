@@ -20,7 +20,7 @@ A Liszten window opens. Drop a song on it, watch each step, and the MIDI opens i
 
 The first run downloads about 1.4 GB of models.
 
-To see how close Liszten gets, download "Sneaky Snitch" or "Local Forecast - Elevator" by Kevin MacLeod from [incompetech.com](https://incompetech.com) (free under Creative Commons: By Attribution 4.0) and save it in `test-tracks/` as `Sneaky Snitch.mp3` or `Local Forecast - Elevator.mp3`. Run it from **Or try a sample song**, and the **Accuracy** tab compares each part with a MIDI transcription of the original.
+To try it on a real recording, download "Sneaky Snitch" or "Local Forecast - Elevator" by Kevin MacLeod from [incompetech.com](https://incompetech.com) (free under Creative Commons: By Attribution 4.0) and save it in `test-tracks/` as `Sneaky Snitch.mp3` or `Local Forecast - Elevator.mp3`. Run it from **Or try a sample song** to hear how Liszten splits it. The **Accuracy** tab also needs a MIDI transcription of the song saved beside it (`Sneaky Snitch.mid` or `Local Forecast - Elevator.mid`); the fan transcriptions Liszten was measured against have no license, so they aren't included here. [PLAN.md](PLAN.md) says where they came from.
 
 **How well it works:** bass, piano, drum timing, tempo, and bar lines come out well. Other instruments are weaker: one part is often split over several tracks, or several parts end up on one track. Songs in 3/4 come out a beat off. [PLAN.md](PLAN.md) has the measured scores for every test song.
 

@@ -17,5 +17,9 @@ test-tracks/**/*.wav
 test-tracks/**/*.mp3
 test-tracks/**/*.mp4
 
+# Fan-made answer keys with no license: kept locally, not shared
+test-tracks/Sneaky Snitch.mid
+test-tracks/Local Forecast - Elevator.mid
+
 # Liszten's MIDI output
 output/

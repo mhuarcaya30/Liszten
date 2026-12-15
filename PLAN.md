@@ -141,7 +141,7 @@ The order is Claude's suggestion.
 7. **Testing still planned:** the rest of the journey tests (a text file dropped on the page, the FL and Finder buttons, a model failure, a second song while one runs, a slow real-song run); fault injection (bad files are handled since 2026-12-09; left: a step failing partway, no FL Studio, an unwritable output folder); mutation testing with mutmut.
 8. **Later:** an FL Studio project with short patterns instead of one long timeline, then a VST3 plugin (JUCE) that shows the app's page and talks to the same local engine.
 
-**Open questions:** the BS-RoFormer SW model's license is unclear (unknown on Hugging Face, CC-BY-NC-SA-4.0 in one listing), so Liszten is treated as non-commercial for now (the author: fine for now). The answer keys for Sneaky Snitch and Local Forecast are fan transcriptions with no license stated (see Test songs).
+**Open questions:** the BS-RoFormer SW model's license is unclear (unknown on Hugging Face, CC-BY-NC-SA-4.0 in one listing), so Liszten is treated as non-commercial for now (the author: fine for now). The answer keys for Sneaky Snitch and Local Forecast are fan transcriptions with no license stated (see Test songs), so they stay out of the repository.
 
 ## Validation
 
@@ -160,7 +160,7 @@ How Liszten is checked, fastest first.
 | Sneaky Snitch | Kevin MacLeod, real recording (CC BY 4.0, incompetech.com) | Fan MIDI from midishow.com (`kevin-macleod-sneaky-snitch-midi-download-132399`); no license stated |
 | Local Forecast - Elevator | Kevin MacLeod, real recording, 164 BPM, 11 parts (`test-tracks/Local Forecast - Elevator.md`) | Fan sequence by "MexicanDude" on onlinesequencer.net (`4215752`); no license stated |
 
-The audio stays out of git; the MIDI answer keys are committed.
+The audio stays out of git, and so do the two fan answer keys; only `challenge.mid` is committed. To score the Kevin MacLeod songs, download their MIDIs from the sources above into `test-tracks/`.
 
 ## Decisions
 
@@ -192,6 +192,7 @@ The audio stays out of git; the MIDI answer keys are committed.
 - 2026-12-08: **Keep the original YourMT3+.** All three fine-tuned models failed the done line on real recordings.
 - 2026-12-09: **A merge button in the app,** the alternative set aside on 2026-11-21 because Liszten wouldn't get smarter. The author chose it as the reliable fix for one part on several tracks. The merged track keeps the busiest track's name (Claude's pick), and there's no undo beyond running the song again.
 - 2026-12-09: **Kept the beat_this tempo though two parts dropped,** breaking the "nothing drops more than 2" part of the author's done line (swing's Bass 69 to 34, metal's Overdriven Guitar 69 to 58). The case Claude made and the author accepted ("in that case, let's keep it"): with the old rule the losses are built in (wrong bars in FL, orchestral near 0), while with the new one the tempo and bars are right and the drops come from later steps that can still be fixed, and swing's 69 was partly luck from the wrong grid. Alternative: revert to `32c1b43`. The author also asked about sliding to 32nd notes; the scorer already slides in 5 ms steps, so the step size isn't the problem, and a 32nd-note snapping grid wasn't tried (44 ms at 170 BPM is close to how late the models hear notes).
+- 2026-12-15: **The fan answer keys left out of the repository, history rewritten before publishing.** The author chose to keep it safe: the two transcriptions have no license, so sharing them would redistribute someone else's work. Removing them in a new commit would have left them in the first one, so the two commits were rewritten and the private GitHub repo deleted and recreated, with the commits under GitHub's noreply address instead of a personal email. Using them as answer keys to measure and tune Liszten stays fine: none of their notes is in Liszten.
 
 ## Problems
 
