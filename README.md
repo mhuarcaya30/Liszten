@@ -10,7 +10,7 @@ You need a Mac, FL Studio, and [Homebrew](https://brew.sh).
 
 ```bash
 brew install uv ffmpeg
-git clone <this repository's URL>
+git clone https://github.com/mhuarcaya30/Liszten.git
 cd Liszten
 uv sync
 uv run liszten-app
