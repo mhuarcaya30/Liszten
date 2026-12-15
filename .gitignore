@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+.venv/
+
+# macOS
+.DS_Store
+
+# Secrets: any .env file, at any depth
+.env
+.env.*
+
+# AI session logs, kept local for now
+ai-logs/
+
+# Song audio stays local; only the MIDI answer keys are committed
+test-tracks/**/*.wav
+test-tracks/**/*.mp3
+test-tracks/**/*.mp4
+
+# Liszten's MIDI output
+output/

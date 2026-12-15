@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Liszten</title>
+    <style>
+      /* A plugin panel: always dark, a fixed size, everything on one screen. */
+      :root {
+        --chassis: #141518;
+        --panel: #1d1f23;
+        --panel-raised: #25282d;
+        --inset: #111215;
+        --line: #33363c;
+        --text: #e9e7e2;
+        --muted: #8d8c88;
+        --accent: #ff8a3d;
+        --accent-dim: #4a2c19;
+        --good: #4fd17f;
+        --bad: #ff6b5c;
+        --bad-dim: #3a1d1a;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--chassis);
+        color: var(--text);
+        font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+        user-select: none;
+      }
+
+      /* Header bar */
+      header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 46px;
+        padding: 0 16px;
+        border-bottom: 1px solid #000;
+        background: linear-gradient(#2a2d33, #1b1d21);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+      }
+      .wordmark {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+      }
+      .wordmark span {
+        color: var(--accent);
+      }
+      .subtitle {
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0.04em;
+      }
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-left: auto;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--inset);
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      #status-light {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--good);
+        box-shadow: 0 0 6px var(--good);
+      }
+      #status-light.working {
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+        animation: pulse 1s ease-in-out infinite;
+      }
+      #status-light.error {
+        background: var(--bad);
+        box-shadow: 0 0 8px var(--bad);
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      .version {
+        color: #5d5c59;
+        font-size: 11px;
+      }
+
+      /* Two columns */
+      main {
+        display: grid;
+        flex: 1;
+        grid-template-columns: 330px 1fr;
+        gap: 12px;
+        min-height: 0;
+        padding: 12px;
+      }
+      .column {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 0;
+      }
+      .module {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+      }
+      .module-label {
+        padding: 8px 12px 0;
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      /* Drop zone */
+      #drop-zone {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 12px 12px;
+        padding: 14px 12px;
+        border: 1.5px dashed #4a4d54;
+        border-radius: 6px;
+        background: var(--inset);
+        text-align: center;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      #drop-zone.dragging {
+        border-color: var(--accent);
+        background: var(--accent-dim);
+      }
+      #drop-zone.disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      .drop-title {
+        font-size: 15px;
+        font-weight: 650;
+      }
+      .hint {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      button {
+        padding: 6px 12px;
+        border: 1px solid #45484f;
+        border-radius: 5px;
+        background: linear-gradient(#34373d, #292b30);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+      }
+      button:hover {
+        border-color: var(--accent);
+      }
+      button.primary {
+        border-color: #c4602a;
+        background: linear-gradient(#ff9a52, #e8722f);
+        color: #1a1006;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+        border-color: #45484f;
+      }
+
+      /* Sample songs */
+      #library {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+      #samples {
+        flex: 1;
+        margin: 4px 0 0;
+        padding: 0 12px 6px;
+        overflow-y: auto;
+        list-style: none;
+      }
+      #samples li {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      #samples li:last-child {
+        border-bottom: none;
+      }
+      #samples li > div {
+        flex: 1;
+        min-width: 0;
+      }
+      .sample-title {
+        font-weight: 650;
+      }
+      .sample-credit {
+        color: var(--muted);
+        font-size: 10.5px;
+      }
+      .sample-listen {
+        margin-top: 1px;
+        color: #c3c1bc;
+        font-size: 11.5px;
+      }
+      #samples button {
+        flex-shrink: 0;
+      }
+
+      /* Right column: what Liszten is doing and what it made */
+      #idle {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .idle-title {
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 650;
+      }
+      #error {
+        padding: 10px 12px;
+        border-color: var(--bad);
+        background: var(--bad-dim);
+        color: var(--bad);
+        overflow-wrap: anywhere;
+      }
+      #progress {
+        padding: 10px 12px;
+      }
+      #song-name {
+        margin: 0;
+        font-size: 14px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #summary {
+        margin-top: 2px;
+        color: var(--good);
+        font-size: 12px;
+      }
+      ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #steps {
+        margin-top: 6px;
+      }
+      #steps li {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        padding: 1px 0;
+        color: var(--muted);
+      }
+      #steps li::before {
+        content: "✓";
+        width: 14px;
+        color: var(--good);
+      }
+      #steps li.current {
+        color: var(--text);
+        font-weight: 600;
+      }
+      #steps li.current::before {
+        content: "";
+        width: 10px;
+        height: 10px;
+        margin: 0 2px;
+        border: 2px solid var(--line);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        align-self: center;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      /* Once a song is done, its steps fold into the summary line. */
+      #progress.finished #steps {
+        display: none;
+      }
+      #progress:not(.finished) #summary {
+        display: none;
+      }
+      #details {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      #details summary {
+        cursor: pointer;
+      }
+      #detail-lines {
+        max-height: 120px;
+        margin: 4px 0 0;
+        padding-left: 16px;
+        overflow-y: auto;
+        overflow-wrap: anywhere;
+        user-select: text;
+      }
+
+      #result {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .tabs {
+        display: flex;
+        gap: 2px;
+        padding: 8px 12px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        padding: 5px 12px;
+        border: 1px solid transparent;
+        border-bottom: none;
+        border-radius: 5px 5px 0 0;
+        background: none;
+        box-shadow: none;
+        color: var(--muted);
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .tabs button.selected {
+        border-color: var(--line);
+        background: var(--panel-raised);
+        color: var(--text);
+      }
+      .tab-panel {
+        flex: 1;
+        min-height: 0;
+        padding: 8px 12px;
+        overflow-y: auto;
+      }
+
+      /* Tracks as channel strips */
+      #tracks li {
+        display: grid;
+        grid-template-columns: 4px 16px 1fr 110px 74px;
+        gap: 10px;
+        align-items: center;
+        height: 25px;
+        padding-right: 6px;
+        margin-bottom: 3px;
+        border-radius: 4px;
+        background: var(--panel-raised);
+      }
+      .chip {
+        height: 100%;
+        border-radius: 4px 0 0 4px;
+      }
+      #tracks input {
+        width: 14px;
+        height: 14px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+      .track-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .meter {
+        height: 6px;
+        border-radius: 3px;
+        background: var(--inset);
+        overflow: hidden;
+      }
+      .meter span {
+        display: block;
+        height: 100%;
+        border-radius: 3px;
+      }
+      .notes {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      #fl-note,
+      #merge-note {
+        margin: 8px 0 0;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      /* Accuracy against the original MIDI */
+      #accuracy table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      #accuracy th,
+      #accuracy td {
+        padding: 4px 6px 4px 0;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      #accuracy th {
+        color: var(--muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      #accuracy .number {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #accuracy .met {
+        color: var(--good);
+        font-weight: 700;
+      }
+      #accuracy .no-track {
+        color: var(--muted);
+      }
+      .accuracy-note {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wordmark">LISZ<span>T</span>EN</div>
+      <div class="subtitle">audio → MIDI tracks</div>
+      <div class="status"><span id="status-light"></span><span id="status-text">Ready</span></div>
+      <div class="version">v0.1</div>
+    </header>
+
+    <main>
+      <div class="column">
+        <section class="module">
+          <div class="module-label">Input</div>
+          <div id="drop-zone">
+            <div class="drop-title">Drop a song here</div>
+            <div class="hint">WAV, MP3, or MP4 · takes about half a minute</div>
+            <button id="choose" class="primary">Choose a song…</button>
+            <input
+              id="file-input"
+              type="file"
+              accept=".wav,.mp3,.mp4,.m4a,.flac,.aif,.aiff"
+              hidden
+            />
+          </div>
+        </section>
+
+        <section id="library" class="module">
+          <div class="module-label">Or try a sample song</div>
+          <ol id="samples"></ol>
+        </section>
+      </div>
+
+      <div class="column">
+        <section id="idle" class="module">
+          <div class="idle-title">No song yet</div>
+          <div>Drop a song or run a sample. Its MIDI tracks show up here.</div>
+        </section>
+
+        <section id="error" class="module" hidden></section>
+
+        <section id="progress" class="module" hidden>
+          <h2 id="song-name"></h2>
+          <div id="summary"></div>
+          <ol id="steps"></ol>
+          <details id="details" hidden>
+            <summary>Details</summary>
+            <ul id="detail-lines"></ul>
+          </details>
+        </section>
+
+        <section id="result" class="module" hidden>
+          <div class="tabs" role="tablist">
+            <button id="tab-tracks" class="selected" role="tab">Tracks</button>
+            <button id="tab-accuracy" role="tab" hidden>Accuracy</button>
+          </div>
+          <div id="tracks-panel" class="tab-panel">
+            <ol id="tracks"></ol>
+            <p id="fl-note"></p>
+            <div class="actions">
+              <button id="open-in-fl" class="primary">Open in FL Studio again</button>
+              <button id="show-in-finder">Show in Finder</button>
+              <button id="merge" disabled>Merge selected</button>
+            </div>
+            <p id="merge-note"></p>
+          </div>
+          <div id="accuracy" class="tab-panel" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>Original part</th>
+                  <th>Liszten track</th>
+                  <th class="number">Rhythm</th>
+                  <th class="number">Melody</th>
+                </tr>
+              </thead>
+              <tbody id="accuracy-rows"></tbody>
+            </table>
+            <p class="accuracy-note">
+              How many notes start within 50 ms of the original's (rhythm), and also have the right
+              pitch (melody). Missed and extra notes both count against it.
+            </p>
+            <p id="accuracy-summary" class="accuracy-note"></p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      const dropZone = document.getElementById("drop-zone");
+      const fileInput = document.getElementById("file-input");
+      const errorPanel = document.getElementById("error");
+      const POLL_MILLISECONDS = 500;
+      const LOST_CONTACT = "Lost contact with Liszten. Restart the app.";
+      let shown = {}; // the status on screen, so losing contact keeps its steps up
+
+      // Without this, dropping a file anywhere else in the window opens it
+      // in place of the page.
+      for (const type of ["dragover", "drop"]) {
+        window.addEventListener(type, (event) => event.preventDefault());
+      }
+      dropZone.addEventListener("dragover", () => dropZone.classList.add("dragging"));
+      dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragging"));
+      dropZone.addEventListener("drop", (event) => {
+        dropZone.classList.remove("dragging");
+        const [file] = event.dataTransfer.files;
+        if (file) sendSong(file);
+      });
+      document.getElementById("choose").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files[0]) sendSong(fileInput.files[0]);
+        fileInput.value = "";
+      });
+      document.getElementById("open-in-fl").addEventListener("click", () => post("/open-in-fl"));
+      document
+        .getElementById("show-in-finder")
+        .addEventListener("click", () => post("/show-in-finder"));
+      document.getElementById("merge").addEventListener("click", mergeTracks);
+      document.getElementById("tab-tracks").addEventListener("click", () => showTab("tracks"));
+      document.getElementById("tab-accuracy").addEventListener("click", () => showTab("accuracy"));
+
+      function showTab(name) {
+        document.getElementById("tab-tracks").classList.toggle("selected", name === "tracks");
+        document.getElementById("tab-accuracy").classList.toggle("selected", name === "accuracy");
+        document.getElementById("tracks-panel").hidden = name !== "tracks";
+        document.getElementById("accuracy").hidden = name !== "accuracy";
+      }
+
+      let samples = [];
+
+      async function loadLibrary() {
+        const { body } = await ask("/library");
+        if (!body) return;
+        samples = body.songs;
+        renderLibrary(shown.state === "working");
+      }
+
+      function renderLibrary(working) {
+        fillList("samples", samples, (sample, item) => {
+          const text = document.createElement("div");
+          const title = document.createElement("div");
+          const credit = document.createElement("div");
+          const listen = document.createElement("div");
+          title.textContent = sample.title;
+          title.className = "sample-title";
+          credit.textContent = sample.credit;
+          credit.className = "sample-credit";
+          listen.textContent = sample.listenFor;
+          listen.className = "sample-listen";
+          text.append(title, credit, listen);
+          const run = document.createElement("button");
+          run.textContent = sample.available ? "Run" : "Not on this Mac";
+          run.disabled = working || !sample.available;
+          run.addEventListener("click", () => runSample(sample));
+          item.append(text, run);
+        });
+      }
+
+      async function runSample(sample) {
+        render({ state: "working", song: sample.title, steps: ["Reading the song..."] });
+        const { ok, body } = await ask(`/library/${sample.id}`, { method: "POST" });
+        if (ok) {
+          poll();
+        } else if (body) {
+          render({ state: "error", error: body.error });
+        }
+      }
+
+      async function sendSong(file) {
+        render({ state: "working", song: file.name, steps: ["Reading the song..."] });
+        const { ok, body } = await ask(`/songs?name=${encodeURIComponent(file.name)}`, {
+          method: "POST",
+          body: file,
+        });
+        if (ok) {
+          poll();
+        } else if (body) {
+          render({ state: "error", error: body.error });
+        }
+      }
+
+      async function post(path) {
+        const { body } = await ask(path, { method: "POST" });
+        if (body) render(body);
+      }
+
+      const MERGE_HINT = "One part split over several tracks? Tick them and Merge selected.";
+
+      // The ticked tracks become one, under the name of the one with the most
+      // notes; the engine rewrites the MIDI and opens it in FL Studio again.
+      async function mergeTracks() {
+        const ticked = document.querySelectorAll("#tracks input:checked");
+        const tracks = [...ticked].map((box) => Number(box.dataset.position));
+        const { ok, body } = await ask("/merge", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tracks }),
+        });
+        if (!body) return;
+        if (ok) render(body);
+        document.getElementById("merge-note").textContent = ok
+          ? `${body.steps.at(-1)}.`
+          : body.error;
+      }
+
+      function updateMergeButton() {
+        const ticked = document.querySelectorAll("#tracks input:checked").length;
+        document.getElementById("merge").disabled = ticked < 2;
+      }
+
+      async function poll() {
+        const { body } = await ask("/status");
+        if (!body) return;
+        render(body);
+        if (body.state === "working") setTimeout(poll, POLL_MILLISECONDS);
+      }
+
+      // Every request to the engine goes through here. If the engine doesn't
+      // answer (Liszten was quit, or it crashed), the page says so and the
+      // caller gets no body, rather than the page waiting forever.
+      async function ask(path, options) {
+        try {
+          const response = await fetch(path, options);
+          return { ok: response.ok, body: await response.json() };
+        } catch {
+          render({ ...shown, state: "error", error: LOST_CONTACT });
+          return { ok: false, body: null };
+        }
+      }
+
+      const STATUS_TEXT = { idle: "Ready", working: "Working", done: "Done", error: "Error" };
+
+      function render(status) {
+        shown = status;
+        const working = status.state === "working";
+        dropZone.classList.toggle("disabled", working);
+        const light = document.getElementById("status-light");
+        light.className = status.state === "idle" || status.state === "done" ? "" : status.state;
+        document.getElementById("status-text").textContent = STATUS_TEXT[status.state] || "Ready";
+
+        errorPanel.hidden = status.state !== "error";
+        errorPanel.textContent = status.error || "";
+
+        // Steps stay up after an error, so it shows where Liszten stopped.
+        // The steps Liszten takes ("Finding drum hits...") and the tempo it
+        // found are listed; what it noticed along the way goes under Details.
+        const steps = status.steps || [];
+        const isMainStep = (step) => step.endsWith("...") || step.startsWith("Tempo:");
+        const mainSteps = steps.filter(isMainStep);
+        const details = steps.filter((step) => !isMainStep(step));
+        const progress = document.getElementById("progress");
+        progress.hidden = !steps.length;
+        progress.classList.toggle("finished", status.state === "done");
+        document.getElementById("idle").hidden = Boolean(steps.length) || status.state === "error";
+        document.getElementById("song-name").textContent = status.song;
+        const tempo = mainSteps.find((step) => step.startsWith("Tempo:"));
+        document.getElementById("summary").textContent = tempo
+          ? `✓ Finished · ${tempo.split(";")[0]}`
+          : "✓ Finished";
+        fillList("steps", mainSteps, (step, item, index) => {
+          item.textContent = step;
+          item.classList.toggle("current", working && index === mainSteps.length - 1);
+        });
+        document.getElementById("details").hidden = !details.length;
+        fillList("detail-lines", details, (detail, item) => {
+          item.textContent = detail;
+        });
+        renderLibrary(working);
+
+        const result = document.getElementById("result");
+        const justFinished = result.hidden && status.state === "done";
+        result.hidden = status.state !== "done";
+        if (status.state === "done") {
+          renderTracks(status.tracks);
+          document.getElementById("open-in-fl").textContent = status.openedInFl
+            ? "Open in FL Studio again"
+            : "Open in FL Studio";
+          document.getElementById("fl-note").textContent = status.openedInFl
+            ? `Opened ${status.midi} in FL Studio.`
+            : `Saved ${status.midi}, but FL Studio didn't open. Use Show in Finder and drag it in.`;
+          document.getElementById("merge-note").textContent = MERGE_HINT;
+          renderAccuracy(status.accuracy);
+          if (justFinished) showTab("tracks");
+        }
+      }
+
+      // Each track gets a color by what it plays, and a meter for its share of notes.
+      const TRACK_COLORS = [
+        [/drum/i, "#ff5c5c"],
+        [/bass/i, "#4f8cff"],
+        [/piano|organ/i, "#b07cff"],
+        [/melody/i, "#ffb547"],
+        [/string|violin|viola|cello|harp/i, "#3fcf8e"],
+      ];
+      const OTHER_COLORS = ["#38c6d9", "#e87cd6", "#9ad94a", "#ff8a3d"];
+
+      function trackColor(name, index) {
+        const match = TRACK_COLORS.find(([pattern]) => pattern.test(name));
+        return match ? match[1] : OTHER_COLORS[index % OTHER_COLORS.length];
+      }
+
+      function renderTracks(tracks) {
+        const most = Math.max(1, ...tracks.map((track) => track.notes));
+        fillList("tracks", tracks, (track, item, index) => {
+          const color = trackColor(track.name, index);
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.style.background = color;
+          const tick = document.createElement("input");
+          tick.type = "checkbox";
+          tick.dataset.position = index;
+          tick.setAttribute("aria-label", `Merge ${track.name}`);
+          tick.addEventListener("change", updateMergeButton);
+          const name = document.createElement("span");
+          name.className = "track-name";
+          name.textContent = track.name;
+          const meter = document.createElement("span");
+          meter.className = "meter";
+          const level = document.createElement("span");
+          level.style.width = `${(track.notes / most) * 100}%`;
+          level.style.background = color;
+          meter.append(level);
+          const notes = document.createElement("span");
+          notes.className = "notes";
+          notes.textContent = `${track.notes} notes`;
+          item.append(chip, tick, name, meter, notes);
+        });
+        updateMergeButton();
+      }
+
+      // Only sample songs have an original MIDI to score against.
+      function renderAccuracy(accuracy) {
+        const tab = document.getElementById("tab-accuracy");
+        tab.hidden = !accuracy;
+        if (!accuracy) {
+          showTab("tracks");
+          return;
+        }
+        const percent = (fraction) => `${(fraction * 100).toFixed(1)}%`;
+        const rows = accuracy.parts.map((part) => {
+          const row = document.createElement("tr");
+          const cell = (text, className) => {
+            const td = document.createElement("td");
+            td.textContent = text;
+            if (className) td.className = className;
+            row.append(td);
+          };
+          cell(part.part);
+          if (part.track) {
+            cell(part.track);
+            const { rhythmic, melodic } = accuracy.targets;
+            cell(percent(part.rhythmic), part.rhythmic >= rhythmic ? "number met" : "number");
+            cell(percent(part.melodic), part.melodic >= melodic ? "number met" : "number");
+          } else {
+            cell("no track", "no-track");
+            cell("—", "number no-track");
+            cell("—", "number no-track");
+          }
+          return row;
+        });
+        document.getElementById("accuracy-rows").replaceChildren(...rows);
+        const { targets, trackCount, unmatchedTracks } = accuracy;
+        const lines = [
+          `Green meets the target: ${percent(targets.rhythmic)} rhythm, ${percent(targets.melodic)} melody.`,
+          `Tracks: Liszten ${trackCount.liszten}, original ${trackCount.key}.`,
+        ];
+        if (unmatchedTracks.length) {
+          lines.push(`Liszten tracks with no original part: ${unmatchedTracks.join(", ")}.`);
+        }
+        document.getElementById("accuracy-summary").textContent = lines.join(" ");
+      }
+
+      // textContent, never innerHTML, so a song's name can't inject markup.
+      function fillList(id, values, fillItem) {
+        const list = document.getElementById(id);
+        list.replaceChildren(
+          ...values.map((value, index) => {
+            const item = document.createElement("li");
+            fillItem(value, item, index);
+            return item;
+          }),
+        );
+      }
+
+      poll();
+      loadLibrary();
+    </script>
+  </body>
+</html>

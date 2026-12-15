@@ -1,0 +1,71 @@
+[project]
+name = "liszten"
+version = "0.1.0"
+description = "Split a full song into per-part MIDI tracks for FL Studio"
+readme = "README.md"
+authors = [
+    { name = "mhuarcaya" }
+]
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "basic-pitch>=0.4.0",
+    "beat-this",
+    "demucs>=4.1.0",
+    # YourMT3+ (vendored in src/liszten/vendor/yourmt3) needs deprecated,
+    # pytorch-lightning, torchaudio, and transformers
+    "deprecated>=1.3.1",
+    "mido>=1.3.3",
+    "mir-eval>=0.8.2",
+    "pretty-midi>=0.2.11.post0",
+    "pytorch-lightning>=2.2.1",
+    "pywebview>=6.2.1",
+    "scikit-learn>=1.9",
+    "scipy>=1.17.1",
+    # basic-pitch pins an old resampy that still imports pkg_resources,
+    # which setuptools 81 removed
+    "setuptools<81",
+    # must match the torch version Demucs and Basic Pitch settle on
+    "torchaudio==2.2.2",
+    # YourMT3+ builds on this version's T5 model code; YourMT3 pins it too
+    "transformers==4.45.1",
+]
+
+[project.scripts]
+liszten = "liszten.transcribe:main"
+liszten-score = "liszten.scoring:main"
+liszten-report = "liszten.report:main"
+liszten-app = "liszten.app:main"
+liszten-bench = "liszten.bench:main"
+liszten-training-data = "liszten.training_data:main"
+liszten-finetune = "liszten.finetune:main"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "playwright>=1.65.0",
+    "pytest>=9.1.1",
+    "ruff>=0.17.1",
+]
+
+[tool.ruff]
+line-length = 100
+# Code copied from other projects keeps its authors' style.
+extend-exclude = ["src/liszten/vendor"]
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.pytest.ini_options]
+# Deprecation notices from inside Basic Pitch's dependencies, which we
+# can't change. Warnings from Liszten's own code still show.
+filterwarnings = [
+    "ignore:invalid escape sequence:DeprecationWarning",
+    "ignore::DeprecationWarning:audioread.*",
+    "ignore:pkg_resources is deprecated:UserWarning",
+]
+
+[tool.uv.sources]
+beat-this = { git = "https://github.com/CPJKU/beat_this", rev = "b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c" }
